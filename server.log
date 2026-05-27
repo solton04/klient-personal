@@ -1,1 +1,51 @@
 08:01:43.148 [main] INFO  server.Server: Server started.
+10:19:48.498 [main] INFO  server.Server: Server started.
+10:20:16.193 [Thread-0] INFO  server.Connection: Handling connection: Socket[addr=/127.0.0.1,port=57308,localport=8080].
+10:20:16.194 [Thread-0] DEBUG server.Connection: Received: USER vojta
+10:20:16.196 [Thread-0] DEBUG server.Connection: Received: JOIN 1
+10:21:08.360 [Thread-1] INFO  server.Connection: Handling connection: Socket[addr=/127.0.0.1,port=57319,localport=8080].
+10:21:08.361 [Thread-1] DEBUG server.Connection: Received: USER ewe
+10:21:08.361 [Thread-1] DEBUG server.Connection: Received: JOIN ewew
+10:21:11.089 [Thread-1] INFO  server.Connection: Handling terminated: Socket[addr=/127.0.0.1,port=57319,localport=8080].
+10:21:14.249 [Thread-0] INFO  server.Connection: Handling terminated: Socket[addr=/127.0.0.1,port=57308,localport=8080].
+10:21:24.568 [Thread-2] INFO  server.Connection: Handling connection: Socket[addr=/127.0.0.1,port=57324,localport=8080].
+10:21:24.568 [Thread-2] DEBUG server.Connection: Received: USER vojta
+10:21:24.570 [Thread-2] DEBUG server.Connection: Received: JOIN 1
+10:21:34.138 [Thread-3] INFO  server.Connection: Handling connection: Socket[addr=/127.0.0.1,port=57336,localport=8080].
+10:21:34.139 [Thread-3] DEBUG server.Connection: Received: USER vojta
+10:21:34.140 [Thread-3] DEBUG server.Connection: Received: JOIN 1
+10:21:35.762 [Thread-3] INFO  server.Connection: Handling terminated: Socket[addr=/127.0.0.1,port=57336,localport=8080].
+10:21:41.530 [Thread-4] INFO  server.Connection: Handling connection: Socket[addr=/127.0.0.1,port=57337,localport=8080].
+10:21:41.530 [Thread-4] DEBUG server.Connection: Received: USER adam
+10:21:41.530 [Thread-4] DEBUG server.Connection: Received: JOIN 1
+10:21:49.315 [Thread-2] DEBUG server.Connection: Received: MOVE 6 6
+10:21:51.116 [Thread-4] DEBUG server.Connection: Received: MOVE 6 7
+10:21:52.230 [Thread-2] DEBUG server.Connection: Received: MOVE 7 6
+10:21:53.682 [Thread-4] DEBUG server.Connection: Received: MOVE 8 6
+10:21:54.590 [Thread-2] DEBUG server.Connection: Received: MOVE 5 6
+10:21:55.993 [Thread-4] DEBUG server.Connection: Received: MOVE 6 5
+10:21:56.850 [Thread-2] DEBUG server.Connection: Received: MOVE 4 6
+10:21:57.454 [Thread-4] DEBUG server.Connection: Received: MOVE 5 7
+10:21:58.401 [Thread-2] DEBUG server.Connection: Received: MOVE 3 6
+10:22:05.681 [Thread-2] INFO  server.Connection: Handling terminated: Socket[addr=/127.0.0.1,port=57324,localport=8080].
+10:22:06.902 [Thread-4] INFO  server.Connection: Handling terminated: Socket[addr=/127.0.0.1,port=57337,localport=8080].
+10:22:08.063 [Thread-5] INFO  server.Connection: Handling connection: Socket[addr=/127.0.0.1,port=57338,localport=8080].
+10:22:08.063 [Thread-5] DEBUG server.Connection: Received: USER adam
+10:22:08.063 [Thread-5] DEBUG server.Connection: Received: JOIN 1
+10:22:09.064 [Thread-6] INFO  server.Connection: Handling connection: Socket[addr=/127.0.0.1,port=57339,localport=8080].
+10:22:09.064 [Thread-6] DEBUG server.Connection: Received: USER vojta
+10:22:09.064 [Thread-6] DEBUG server.Connection: Received: JOIN 1
+10:22:11.635 [Thread-5] DEBUG server.Connection: Received: MOVE 8 7
+10:22:15.232 [Thread-6] DEBUG server.Connection: Received: MOVE 5 10
+10:22:28.056 [Thread-7] INFO  server.Connection: Handling connection: Socket[addr=/127.0.0.1,port=57346,localport=8080].
+10:22:28.058 [Thread-7] DEBUG server.Connection: Received: USER vojta
+10:22:28.058 [Thread-7] DEBUG server.Connection: Received: JOIN 1
+10:22:29.546 [Thread-7] INFO  server.Connection: Handling terminated: Socket[addr=/127.0.0.1,port=57346,localport=8080].
+10:22:33.745 [Thread-8] INFO  server.Connection: Handling connection: Socket[addr=/127.0.0.1,port=57349,localport=8080].
+10:22:33.745 [Thread-8] DEBUG server.Connection: Received: USER vojtas
+10:22:33.745 [Thread-8] DEBUG server.Connection: Received: JOIN 2
+10:22:43.088 [Thread-9] INFO  server.Connection: Handling connection: Socket[addr=/127.0.0.1,port=57353,localport=8080].
+10:22:43.089 [Thread-9] DEBUG server.Connection: Received: USER adams
+10:22:43.090 [Thread-9] DEBUG server.Connection: Received: JOIN 2
+10:22:46.475 [Thread-8] DEBUG server.Connection: Received: MOVE 7 6
+10:22:49.049 [Thread-9] DEBUG server.Connection: Received: MOVE 14 14
