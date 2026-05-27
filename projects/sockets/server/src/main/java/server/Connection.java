@@ -19,6 +19,9 @@ public class Connection implements Runnable
     private BufferedReader br;
     private PrintWriter pw;
 
+    private String username;
+    private GameRoom currentRoom;
+
     public Connection(Socket socket) {
         this.socket = socket;
 
@@ -40,6 +43,14 @@ public class Connection implements Runnable
         }
     }
 
+    public String getUsername() {
+        return username;
+    }
+
+    public void setCurrentRoom(GameRoom room) {
+        this.currentRoom = room;
+    }
+
     @Override
     public void run() {
         log.info("Handling connection: {}.", socket.toString());
@@ -47,22 +58,24 @@ public class Connection implements Runnable
         try {
             while (true) {
                 String message = br.readLine();
+                if (message == null) break;
 
-                System.out.println(message);
-
-                Server.MESSAGES.put(message);
-
-                log.debug("Message added to sender queue.");
+                log.debug("Received: {}", message);
+                processCommand(message);
             }
         } catch (IOException e) {
             log.error("Error occurred in network communication.", e);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
         } finally {
             synchronized (Server.CONNECTIONS) {
                 Server.CONNECTIONS.remove(this);
             }
-            if (socket != null) {
+            if (currentRoom != null) {
+                currentRoom.removePlayer(this);
+            }
+            if (username != null) {
+                Server.removeUser(username);
+            }
+            if (socket != null && !socket.isClosed()) {
                 try {
                     socket.close();
                 } catch (IOException ee) {
@@ -72,5 +85,73 @@ public class Connection implements Runnable
         }
 
         log.info("Handling terminated: {}.", socket);
+    }
+
+    /**
+     * Processes commands received from the client.
+     * @param message The raw protocol message
+     */
+    private void processCommand(String message) {
+        String[] parts = message.split(" ");
+        String cmd = parts[0].toUpperCase();
+
+        try {
+            switch (cmd) {
+                case "USER":
+                    if (parts.length > 1) {
+                        String requestedName = parts[1];
+                        if (Server.addUser(requestedName, this)) {
+                            this.username = requestedName;
+                            sendMessage("OK");
+                        } else {
+                            sendMessage("ERR Name already taken");
+                        }
+                    } else {
+                        sendMessage("ERR Invalid USER command");
+                    }
+                    break;
+
+                case "JOIN":
+                    if (username == null) {
+                        sendMessage("ERR Not logged in");
+                        return;
+                    }
+                    if (parts.length > 1) {
+                        String roomName = parts[1];
+                        Server.joinRoom(this, roomName);
+                    } else {
+                        sendMessage("ERR Invalid JOIN command");
+                    }
+                    break;
+
+                case "MOVE":
+                    if (currentRoom == null) {
+                        sendMessage("ERR Not in a room");
+                        return;
+                    }
+                    if (parts.length > 2) {
+                        int x = Integer.parseInt(parts[1]);
+                        int y = Integer.parseInt(parts[2]);
+                        if (currentRoom.playMove(this, x, y)) {
+                            sendMessage("OK");
+                        } else {
+                            sendMessage("ERR Invalid move");
+                        }
+                    } else {
+                        sendMessage("ERR Invalid MOVE command");
+                    }
+                    break;
+
+                case "PING":
+                    sendMessage("PONG");
+                    break;
+
+                default:
+                    sendMessage("ERR Unknown command");
+            }
+        } catch (Exception e) {
+            log.error("Error parsing command: " + message, e);
+            sendMessage("ERR Processing error");
+        }
     }
 }
