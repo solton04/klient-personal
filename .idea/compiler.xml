@@ -8,8 +8,10 @@
         <outputRelativeToContentRoot value="true" />
         <module name="client" />
         <module name="server" />
-        <module name="javafx" />
       </profile>
     </annotationProcessing>
+    <bytecodeTargetLevel>
+      <module name="javafx" target="21" />
+    </bytecodeTargetLevel>
   </component>
 </project>

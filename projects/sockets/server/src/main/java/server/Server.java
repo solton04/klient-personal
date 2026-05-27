@@ -18,32 +18,51 @@ public class Server
     private static final Logger log = LoggerFactory.getLogger(Server.class);
 
     public static final Set<Connection> CONNECTIONS = new HashSet<>();
-    public static final LinkedBlockingQueue<String> MESSAGES = new LinkedBlockingQueue<>();
+
+    // Manage users and rooms
+    private static final java.util.Map<String, Connection> USERS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<String, GameRoom> ROOMS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Attempts to add a user to the server.
+     * @param username The requested username
+     * @param connection The connection requesting the username
+     * @return true if successful, false if the name is already taken
+     */
+    public static synchronized boolean addUser(String username, Connection connection) {
+        if (USERS.containsKey(username)) {
+            return false;
+        }
+        USERS.put(username, connection);
+        return true;
+    }
+
+    /**
+     * Removes a user from the server.
+     * @param username The username to remove
+     */
+    public static synchronized void removeUser(String username) {
+        USERS.remove(username);
+    }
+
+    /**
+     * Handles a user joining a room. If the room doesn't exist, it is created.
+     * @param connection The connection joining the room
+     * @param roomName The name of the room
+     */
+    public static synchronized void joinRoom(Connection connection, String roomName) {
+        GameRoom room = ROOMS.computeIfAbsent(roomName, k -> new GameRoom(roomName));
+        if (room.addPlayer(connection)) {
+            connection.setCurrentRoom(room);
+            connection.sendMessage("OK JOIN " + roomName);
+        } else {
+            connection.sendMessage("ERR Room is full");
+        }
+    }
 
     public static void main(String[] args)
     {
         log.info("Server started.");
-
-        Thread sender = new Thread(() -> {
-            log.info("Sender started.");
-
-            while (true) {
-                String message = null;
-                try {
-                    message = MESSAGES.take();
-                } catch (InterruptedException e) {
-                    throw new RuntimeException(e);
-                }
-
-                for (Connection c : CONNECTIONS) {
-                    c.sendMessage(message);
-                }
-            }
-
-        }, "Sender");
-
-        sender.start();
-
 
         try (ServerSocket serverSocket = new ServerSocket(8080)) {
             while (true) {
