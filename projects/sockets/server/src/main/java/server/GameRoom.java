@@ -1,5 +1,8 @@
 package server;
 
+import java.util.Timer;
+import java.util.TimerTask;
+
 /**
  * Represents a single game room where two players play Piškvorky (Gomoku).
  */
@@ -10,6 +13,9 @@ public class GameRoom {
     private final String[][] board = new String[15][15];
     private boolean isXTurn = true;
     private boolean gameStarted = false;
+    private final Timer roomTimer = new Timer(true);
+    private TimerTask currentTimerTask;
+    private int currentTurnId = 0;
 
     /**
      * Initializes a new game room with the given name.
@@ -56,7 +62,43 @@ public class GameRoom {
                 remaining.sendMessage("END DISCONNECT");
             }
             gameStarted = false;
+            cancelTimer();
         }
+    }
+
+    private void cancelTimer() {
+        if (currentTimerTask != null) {
+            currentTimerTask.cancel();
+            currentTimerTask = null;
+        }
+    }
+
+    private synchronized void handleTimeout(int turnId) {
+        if (!gameStarted || this.currentTurnId != turnId) return;
+        Connection currentPlayer = isXTurn ? playerX : playerO;
+        Connection waitingPlayer = isXTurn ? playerO : playerX;
+
+        if (currentPlayer != null) {
+            currentPlayer.sendMessage("END TIMEOUT_LOSE");
+        }
+        if (waitingPlayer != null) {
+            waitingPlayer.sendMessage("END TIMEOUT_WIN");
+        }
+        gameStarted = false;
+        cancelTimer();
+    }
+
+    private void startTimer() {
+        cancelTimer();
+        currentTurnId++;
+        final int turnId = currentTurnId;
+        currentTimerTask = new TimerTask() {
+            @Override
+            public void run() {
+                handleTimeout(turnId);
+            }
+        };
+        roomTimer.schedule(currentTimerTask, 60000);
     }
 
     public synchronized boolean isFull() {
@@ -68,6 +110,7 @@ public class GameRoom {
         playerX.sendMessage("START X");
         playerO.sendMessage("START O");
         playerX.sendMessage("TURN");
+        startTimer();
     }
 
     /**
@@ -100,11 +143,13 @@ public class GameRoom {
                 other.sendMessage("END LOSE");
             }
             gameStarted = false;
+            cancelTimer();
         } else if (checkDraw()) {
             connection.sendMessage("UPDATE " + x + " " + y + " " + symbol + " DRAW");
             playerX.sendMessage("END DRAW");
             if (playerO != null) playerO.sendMessage("END DRAW");
             gameStarted = false;
+            cancelTimer();
         } else {
             isXTurn = !isXTurn;
             Connection nextPlayer = isXTurn ? playerX : playerO;
@@ -115,9 +160,11 @@ public class GameRoom {
             } else {
                 waitPlayer.sendMessage("END DISCONNECT");
                 gameStarted = false;
+                cancelTimer();
                 return true;
             }
             waitPlayer.sendMessage("UPDATE " + x + " " + y + " " + symbol + " WAIT");
+            startTimer();
         }
         return true;
     }
