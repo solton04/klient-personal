@@ -1,3 +1,4 @@
 server/Connection.class
 server/Server.class
+server/GameRoom$1.class
 server/GameRoom.class

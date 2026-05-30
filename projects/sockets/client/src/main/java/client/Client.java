@@ -1,5 +1,7 @@
 package client;
 
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -11,6 +13,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,9 +30,12 @@ public class Client extends Application {
     private Scene loginScene;
     private Scene gameScene;
     private Label statusLabel;
+    private Label timeLabel;
     private Button[][] boardButtons;
     private String mySymbol;
     private boolean isMyTurn = false;
+    private Timeline timer;
+    private int secondsRemaining = 60;
 
     public static void main(String[] args) {
         launch(args);
@@ -131,8 +137,14 @@ public class Client extends Application {
 
         statusLabel = new Label("Čekejte na soupeře...");
         statusLabel.setFont(Font.font("System", FontWeight.BOLD, 16));
-        BorderPane.setAlignment(statusLabel, Pos.CENTER);
-        root.setTop(statusLabel);
+
+        timeLabel = new Label("");
+        timeLabel.setFont(Font.font("System", FontWeight.BOLD, 14));
+        timeLabel.setTextFill(Color.DARKRED);
+
+        VBox topBox = new VBox(5, statusLabel, timeLabel);
+        topBox.setAlignment(Pos.CENTER);
+        root.setTop(topBox);
 
         GridPane grid = new GridPane();
         grid.setAlignment(Pos.CENTER);
@@ -160,6 +172,7 @@ public class Client extends Application {
             if (networkClient != null) {
                 networkClient.close();
             }
+            stopTimer();
             resetBoard();
             primaryStage.setScene(loginScene);
         });
@@ -174,6 +187,34 @@ public class Client extends Application {
         if (!boardButtons[x][y].getText().isEmpty()) return;
 
         networkClient.sendMove(x, y);
+    }
+
+    private void startTimer() {
+        stopTimer();
+        secondsRemaining = 60;
+        updateTimeLabel();
+
+        timer = new Timeline(new javafx.animation.KeyFrame(javafx.util.Duration.seconds(1), event -> {
+            secondsRemaining--;
+            updateTimeLabel();
+            if (secondsRemaining <= 0) {
+                stopTimer();
+            }
+        }));
+        timer.setCycleCount(javafx.animation.Animation.INDEFINITE);
+        timer.play();
+    }
+
+    private void stopTimer() {
+        if (timer != null) {
+            timer.stop();
+            timer = null;
+        }
+        timeLabel.setText("");
+    }
+
+    private void updateTimeLabel() {
+        timeLabel.setText("Zbývající čas: " + secondsRemaining + " s");
     }
 
     private void handleServerMessage(String message) {
@@ -198,10 +239,12 @@ public class Client extends Application {
                     mySymbol = parts[1];
                     statusLabel.setText("Hra začala! Jsi " + mySymbol + ". Čekejte...");
                     resetBoard();
+                    startTimer();
                     break;
                 case "TURN":
                     isMyTurn = true;
                     statusLabel.setText("Jste na tahu! (" + mySymbol + ")");
+                    startTimer();
                     break;
                 case "UPDATE":
                     int x = Integer.parseInt(parts[1]);
@@ -219,14 +262,17 @@ public class Client extends Application {
                     if (state.equals("TURN")) {
                         isMyTurn = true;
                         statusLabel.setText("Jste na tahu! (" + mySymbol + ")");
+                        startTimer();
                     } else if (state.equals("WAIT")) {
                         isMyTurn = false;
                         statusLabel.setText("Čekejte na soupeře...");
+                        startTimer();
                     }
                     break;
                 case "END":
                     String result = parts[1];
                     isMyTurn = false;
+                    stopTimer();
                     if (result.equals("WIN")) {
                         statusLabel.setText("Konec hry! Vyhrál jsi!");
                         showAlert("Konec hry", "Gratulujeme, vyhrál jsi!");
@@ -239,6 +285,12 @@ public class Client extends Application {
                     } else if (result.equals("DISCONNECT")) {
                         statusLabel.setText("Soupeř se odpojil.");
                         showAlert("Konec hry", "Soupeř se odpojil ze hry.");
+                    } else if (result.equals("TIMEOUT_WIN")) {
+                        statusLabel.setText("Konec hry! Soupeři vypršel čas.");
+                        showAlert("Konec hry", "Soupeři vypršel čas! Gratulujeme, vyhrál jsi.");
+                    } else if (result.equals("TIMEOUT_LOSE")) {
+                        statusLabel.setText("Konec hry! Vypršel ti čas.");
+                        showAlert("Konec hry", "Vypršel ti čas. Bohužel, prohrál jsi.");
                     }
                     break;
             }
